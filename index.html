@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le monde VitaCorsa | Maxime Quertier</title>
+<meta name="description" content="Un monde 3D jouable pour découvrir le projet VitaCorsa : dix voitures, un garage, des courses, du drift, une spéciale de rallye et six lieux sur le logo, la vidéo et le site web. Par Maxime Quertier, designer UI/UX.">
+<meta name="theme-color" content="#0f0f11">
+<link rel="canonical" href="https://forline.github.io/monde-vitacorsa/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://forline.github.io/monde-vitacorsa/">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Maxime Quertier">
+<meta property="og:title" content="Le monde VitaCorsa">
+<meta property="og:description" content="Un monde 3D à explorer au volant pour découvrir le projet VitaCorsa.">
+<link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./assets/img/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="./assets/img/favicon-180.png">
+<link rel="preload" href="./assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./assets/mondes/monde.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"VitaCorsa","url":"https://forline.github.io/monde-vitacorsa/","inLanguage":"fr","creator":{"@type":"Person","name":"Maxime Quertier","url":"https://forline.github.io/portfolio/"}}</script>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="vue" aria-label="Monde 3D VitaCorsa" tabindex="-1"></canvas>
+
+<!-- Écran d'arrivée -->
+<div class="arrivee" id="arrivee">
+  <a class="retour" href="https://forline.github.io/portfolio/#projets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Mon portfolio</a>
+  <div class="arrivee-bas">
+    <p class="sur">Monde à explorer</p>
+    <h1><img src="./assets/mondes/vc/logo.webp" width="626" height="113" alt="VitaCorsa"></h1>
+    <p class="intro">Prends le volant, découvre le projet en six lieux, puis gagne des courses, des drifts et des rallyes pour t'offrir d'autres voitures.</p>
+    <div class="actions">
+      <button class="cta" id="entrer" type="button" disabled><span id="entrer-texte">Chargement</span><i id="jauge"></i></button>
+      <button class="second" id="sans-jouer" type="button">Voir le projet sans jouer</button>
+    </div>
+    <dl class="touches souris">
+      <div><dt><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Avancer et tourner</dd></div>
+      <div><dt><kbd>F</kbd></dt><dd>Monter, descendre</dd></div>
+      <div><dt><kbd>Maj</kbd></dt><dd>Nitro</dd></div>
+      <div><dt><kbd>Espace</kbd></dt><dd>Frein à main, dérapage</dd></div>
+      <div><dt><kbd>C</kbd></dt><dd>Changer de caméra</dd></div>
+      <div><dt><kbd>M</kbd></dt><dd>Menu, météo, défis</dd></div>
+    </dl>
+    <p class="touches doigt">Glisse ton pouce en bas à gauche pour avancer et tourner.</p>
+  </div>
+</div>
+
+<!-- Interface de jeu -->
+<div class="jeu" id="jeu" data-mode="libre" hidden>
+  <header class="barre">
+    <a class="barre-retour" href="https://forline.github.io/portfolio/#projets" aria-label="Retour au portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <img src="./assets/mondes/vc/logo-noir.webp" width="508" height="90" alt="VitaCorsa">
+    <p class="compte" aria-live="polite"><b id="vus">0</b> / 6 <span>lieux</span></p>
+    <p class="bourse"><svg class="piece" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 8.5l4 7.5 4-7.5"/></svg><b>1 000</b><span>VC</span></p>
+    <button id="menu-ouvrir" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/></svg><span>Menu</span><kbd>M</kbd></button>
+    <button id="son" type="button" aria-pressed="true" aria-label="Son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/><path class="coupe" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button>
+    <button id="plein" type="button" aria-label="Plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </header>
+
+  <section class="radar" aria-label="Carte">
+    <svg id="carte" viewBox="-110 -80 220 160" role="img" aria-label="Carte de la vallée"><g id="carte-monde"><path id="carte-spec"/><path id="carte-piste-bord"/><path id="carte-piste"/><path id="carte-zones" style="display:none"/><path id="carte-route-bord"/><path id="carte-route"/><path id="carte-trajet"/><g id="carte-lieux"></g></g><path id="carte-moi" d="M0-9L7 7 0 3-7 7z"/></svg>
+    <div class="radar-bas"><p><span id="cible-nom">Le pneu géant</span><b id="cible-dist">0 m</b></p>
+    <div class="zoom" role="group" aria-label="Zoom de la carte"><button type="button" data-zoom="1" aria-pressed="false">1x</button><button type="button" data-zoom="2" aria-pressed="true">2x</button><button type="button" data-zoom="4" aria-pressed="false">4x</button></div></div>
+  </section>
+
+  <nav class="etapes" aria-label="Les lieux"><button id="etapes-ouvrir" type="button" aria-expanded="false" aria-controls="etapes-liste">Lieux</button><ol id="etapes-liste"></ol></nav>
+
+  <section class="compteur" id="compteur" aria-label="Compteur de vitesse">
+    <svg viewBox="0 0 120 96" aria-hidden="true"><g transform="rotate(160 60 56)"><circle cx="60" cy="56" r="48" class="arc"/><circle cx="60" cy="56" r="48" class="arc plein" id="arc"/></g></svg>
+    <p><b id="vitesse">0</b><span>km/h</span></p><i id="rapport">N</i>
+    <div class="nitro" id="nitro"><span>Nitro</span><i></i></div>
+  </section>
+
+  <div class="pouces">
+    <button type="button" id="bouton-camera" aria-label="Changer de caméra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+    <button type="button" id="bouton-frein">Drift</button>
+    <button type="button" id="bouton-nitro">Nitro</button>
+  </div>
+  <p class="derapage" id="derapage"><span>Dérapage</span><b>+10 VC</b></p>
+
+  <div class="invite" id="invite" hidden><button type="button" id="monter"><kbd>F</kbd><span id="monter-texte">Monter en voiture</span></button></div>
+
+  <article class="fiche" id="fiche" hidden>
+    <p class="fiche-num" id="fiche-num">01</p>
+    <div><p class="fiche-type" id="fiche-type"></p><h2 id="fiche-nom"></h2><p class="fiche-phrase" id="fiche-phrase"></p></div>
+    <div class="fiche-actions"><button class="second" type="button" id="voir-garage" hidden><kbd>G</kbd>Garage</button><button class="second" type="button" id="voir-drift" hidden>Drift</button><button class="cta" type="button" id="voir"><kbd>E</kbd><span id="voir-texte">Découvrir</span></button></div>
+  </article>
+  <div class="manche" id="manche" aria-hidden="true"><i></i></div>
+  <p class="annonce" id="annonce" role="status"></p>
+
+  <!-- Course -->
+  <section class="course" id="course" aria-label="Course" hidden>
+    <div class="course-tete">
+      <p class="course-place"><b id="course-place">4</b><span id="course-sur">/ 6</span></p>
+      <p><span>Tour</span><b><i id="course-tour">1</i> / <i id="course-tours">3</i></b></p>
+      <p><span>Temps</span><b id="course-temps">0:00,00</b></p>
+    </div>
+    <div class="course-cote"><ol id="classement"></ol><div><button type="button" id="course-replacer"><kbd>R</kbd>Revenir en piste</button><button type="button" id="course-quitter">Abandonner</button></div></div>
+  </section>
+  <!-- Drift -->
+  <section class="derive" id="derive" aria-label="Drift" hidden>
+    <div class="course-tete derive-tete"><p class="derive-temps"><b id="derive-temps">90</b><span>s</span></p><p><span>Score</span><b id="derive-score">0</b></p><p class="derive-but"><span id="derive-but"></span><i class="derive-paliers" id="derive-paliers"></i></p></div>
+    <div class="course-cote"><div><button type="button" class="epreuve-quitter">Abandonner</button></div></div>
+    <div class="derive-chaine" id="derive-chaine"><p class="derive-mult" id="derive-mult">× 1</p><p><b id="derive-points">0</b><span id="derive-angle">0°</span></p><i></i></div>
+    <p id="derive-mot"></p>
+  </section>
+
+  <!-- Rallye -->
+  <section class="rallye" id="rallye" aria-label="Rallye" hidden>
+    <div class="course-tete"><p><span>Temps</span><b id="rallye-temps">0:00,00</b><em id="rallye-ecart"></em></p><p class="rallye-avance"><span id="rallye-reste"></span><i class="rallye-barre" id="rallye-barre"></i></p></div>
+    <div class="note" id="note"><svg viewBox="0 0 32 32" aria-hidden="true"><path id="note-dessin"/></svg><p><span id="note-dist"></span><b id="note-texte"></b><small id="note-suite"></small></p></div>
+    <div class="course-cote"><div><button type="button" id="rallye-replacer"><kbd>R</kbd>Revenir en piste</button><button type="button" class="epreuve-quitter">Abandonner</button></div></div>
+  </section>
+  <p class="decompte" id="decompte" aria-hidden="true" hidden></p>
+  <div class="toast" id="toast" role="status"><i id="toast-icone"></i><p><span>Défi réussi</span><b id="toast-nom"></b></p><em id="toast-gain"></em></div>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+  <div class="feux" id="feux" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="essai" id="essai"><p><span>Essai</span> <span id="essai-nom"></span></p><b id="essai-temps">0:60</b><button type="button" id="essai-finir">Arrêter</button></div>
+
+  <!-- Salon -->
+  <section class="salon" id="salon" aria-label="Le salon VitaCorsa" hidden>
+    <header class="tete"><button class="rond" type="button" id="salon-fermer" aria-label="Quitter le salon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Le salon</h2><p class="bourse"><svg class="piece" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 8.5l4 7.5 4-7.5"/></svg><b>1 000</b><span>VC</span></p></header>
+    <div class="salon-nom"><p id="salon-esprit"></p><h3 id="salon-nom"></h3><p id="salon-texte"></p></div>
+    <div class="salon-choix"><button class="rond" type="button" id="salon-precedente" aria-label="Voiture précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><p><b id="salon-num">01</b> / <span id="salon-total">10</span></p><button class="rond" type="button" id="salon-suivante" aria-label="Voiture suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div class="salon-points" id="salon-points"></div></div>
+    <div class="salon-achat"><dl class="mesures" id="salon-mesures"></dl><p class="repere" id="salon-repere">En vert, mieux que ta voiture. En rouge, moins bien.</p><p class="prix" id="salon-prix"></p><div><button class="second" type="button" id="salon-essayer">Essayer</button><button class="cta" type="button" id="salon-acheter">Acheter</button></div></div>
+  </section>
+
+  <!-- Garage -->
+  <section class="garage" id="garage" aria-label="Le garage" hidden>
+    <header class="tete"><button class="rond" type="button" id="garage-fermer" aria-label="Quitter le garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="garage-nom">Le garage</h2><p class="bourse"><svg class="piece" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 8.5l4 7.5 4-7.5"/></svg><b>1 000</b><span>VC</span></p></header>
+    <div class="garage-bloc"><div class="garage-onglets" id="garage-onglets" role="tablist" aria-label="Pièces"></div><div class="garage-liste" id="garage-liste" role="tabpanel"></div>
+    <footer><dl class="mesures" id="garage-mesures"></dl><button class="cta" type="button" id="garage-valider">Choisis une pièce</button></footer></div>
+  </section>
+
+  <!-- Arrivée de course -->
+  <section class="bilan" id="bilan" aria-label="Résultat" hidden>
+    <p class="bilan-rang" id="bilan-rang">1er</p><p class="bilan-mot" id="bilan-mot"></p>
+    <ol class="bilan-podium" id="bilan-podium"></ol><ol class="bilan-reste" id="bilan-reste" start="4"></ol>
+    <ol class="bilan-paliers" id="bilan-paliers" hidden></ol>
+    <dl id="bilan-faits"></dl>
+    <div class="bilan-actions"><button class="cta" type="button" id="bilan-encore">Recommencer</button><button class="second" type="button" id="bilan-niveau">Plus difficile</button><button class="second" type="button" id="bilan-quitter">Retour à la route</button></div>
+  </section>
+  <div class="voile" id="voile" aria-hidden="true"></div>
+</div>
+
+<!-- Contenu du projet : lu dans la fenêtre du jeu, ou en page simple -->
+<main class="projet" id="projet">
+  <header class="projet-tete">
+    <a class="retour" href="https://forline.github.io/portfolio/#projets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Mon portfolio</a>
+    <p class="sur">Identité visuelle et site web, 2025-2026</p>
+    <h2 class="projet-titre">VitaCorsa</h2>
+    <p class="intro">Le logo, le site et la pub vidéo d'une marque qui fabrique ses pneus avec des pneus usés et des matériaux recyclés.</p>
+    <button class="cta" type="button" id="jouer" hidden>Entrer dans le monde</button>
+  </header>
+  <article class="lieu" id="lieu-atelier" data-nom="L'atelier" data-phrase="Le logo VitaCorsa, ses six versions et les cartes de visite.">
+    <p class="lieu-type">Identité visuelle</p><h3>L'atelier</h3><p>Le logo VitaCorsa, ses six versions et les cartes de visite.</p>
+    <figure><img src="./assets/img/projets/vita-logo.webp" width="2400" height="1500" loading="lazy" alt="Les versions du logo VitaCorsa : principale, symbole seul, blanche, verticale, noire et unicolore"><figcaption>Les six versions du logo</figcaption></figure>
+    <figure><img src="./assets/img/projets/vita-cartes.webp" width="1920" height="1200" loading="lazy" alt="Les cartes de visite VitaCorsa"><figcaption>Les cartes de visite</figcaption></figure>
+  </article>
+  <article class="lieu" id="lieu-pneu" data-nom="Le pneu géant" data-phrase="Le symbole de la marque au centre de la jante, gamme EcoCity.">
+    <p class="lieu-type">Logo en situation</p><h3>Le pneu géant</h3><p>Le symbole de la marque au centre de la jante, gamme EcoCity.</p>
+    <figure><img src="./assets/img/projets/vita-jante.webp" width="1376" height="640" loading="lazy" alt="Le logo au centre de la jante, gamme EcoCity"><figcaption>Le logo au centre de la jante</figcaption></figure>
+  </article>
+  <article class="lieu" id="lieu-cinema" data-nom="Le drive-in" data-phrase="La vidéo publicitaire de la marque, 45 secondes sur grand écran.">
+    <p class="lieu-type">Vidéo publicitaire</p><h3>Le drive-in</h3><p>La vidéo publicitaire de la marque, 45 secondes sur grand écran.</p>
+    <figure><video controls preload="none" playsinline poster="./assets/img/projets/vitacorsa-affiche.webp" src="./assets/video/vitacorsa.mp4"></video><figcaption>La vidéo publicitaire, 45 secondes</figcaption></figure>
+  </article>
+  <article class="lieu" id="lieu-parking" data-nom="La route" data-phrase="Des voitures équipées de pneus VitaCorsa, en ville et sur la route.">
+    <p class="lieu-type">Logo en situation</p><h3>La route</h3><p>Des voitures équipées de pneus VitaCorsa, en ville et sur la route.</p>
+    <figure><img src="./assets/img/projets/vita-voiture.webp" width="1376" height="568" loading="lazy" alt="Berline équipée de pneus VitaCorsa"></figure>
+    <figure><img src="./assets/img/projets/vita-rue.webp" width="1310" height="768" loading="lazy" alt="Trois véhicules équipés, en ville"><figcaption>Le logo sur la route</figcaption></figure>
+  </article>
+  <article class="lieu" id="lieu-site" data-nom="Le site web" data-phrase="Les pages Accueil et Produit, en entier sur écran géant.">
+    <p class="lieu-type">Site web</p><h3>Le site web</h3><p>Les pages Accueil et Produit, en entier.</p>
+    <p><a class="cta" href="https://vitacorsa-bbe9f2.webflow.io/" target="_blank" rel="noopener">Voir le site VitaCorsa</a></p>
+    <div class="deux"><figure><img src="./assets/img/projets/page-vc.webp" width="1200" height="4750" loading="lazy" alt="Page d'accueil du site VitaCorsa"><figcaption>Page Accueil</figcaption></figure><figure><img src="./assets/img/projets/page-vc-produit.webp" width="1200" height="3750" loading="lazy" alt="Page produit EcoCity"><figcaption>Page Produit</figcaption></figure></div>
+  </article>
+  <article class="lieu" id="lieu-recyclage" data-nom="La boucle" data-phrase="Des pneus usés et des matériaux recyclés deviennent des pneus neufs.">
+    <p class="lieu-type">Notre démarche</p><h3>La boucle</h3><p>Des pneus usés et des matériaux recyclés deviennent des pneus neufs. La page Notre démarche l'explique.</p>
+    <figure class="etroit"><img src="./assets/img/projets/page-vc-demarche.webp" width="1200" height="3688" loading="lazy" alt="Page Notre démarche du site VitaCorsa"><figcaption>Page Notre démarche</figcaption></figure>
+  </article>
+</main>
+
+<dialog class="panneau" id="panneau" aria-labelledby="panneau-nom">
+  <header><p id="panneau-nom"></p><button type="button" id="fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="panneau-corps" id="panneau-corps" tabindex="-1"></div>
+  <footer><button type="button" class="second" id="suivant">Lieu suivant</button><button type="button" class="cta" id="reprendre">Reprendre la route</button></footer>
+</dialog>
+
+<!-- Affiche d'une épreuve : réglages avant le départ -->
+<dialog class="panneau affiche" id="affiche" aria-labelledby="affiche-titre">
+  <header><p id="affiche-titre">Circuit VitaCorsa</p><div class="choix choix-tete" id="affiche-epreuves" role="group" aria-label="Épreuve"></div><button type="button" id="affiche-fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="affiche-corps">
+    <div class="affiche-visuel">
+      <svg id="affiche-carte" class="affiche-carte" role="img" aria-label="Tracé"><path id="affiche-bord"/><path id="affiche-piste"/><path id="affiche-zones"/><path id="affiche-ligne"/></svg>
+      <p id="affiche-phrase"></p>
+      <dl class="affiche-faits" id="affiche-faits"></dl>
+    </div>
+    <div class="affiche-reglages">
+      <div id="affiche-niveau"><p class="affiche-sur" id="affiche-niveau-nom">Niveau des pilotes</p><div class="choix" id="affiche-niveaux" role="group" aria-labelledby="affiche-niveau-nom"></div></div>
+      <div><p class="affiche-sur">Météo</p><div class="affiche-meteo"><div class="choix" id="affiche-moments" role="group" aria-label="Moment"></div><div class="choix" id="affiche-ciels" role="group" aria-label="Ciel"></div></div></div>
+      <div><p class="affiche-sur">Tes pneus, et leur adhérence dans ces conditions</p><div class="affiche-pneus" id="affiche-pneus"></div></div>
+      <div><p class="affiche-sur">Primes <span id="affiche-bonus"></span></p><ol class="affiche-primes" id="affiche-primes"></ol></div>
+      <p class="affiche-sur affiche-moi"><span>Ta voiture&nbsp;: <b id="affiche-auto"></b></span><span><span id="affiche-record-nom"></span>&nbsp;: <b id="affiche-record"></b></span></p>
+    </div>
+  </div>
+  <footer><button type="button" class="cta" id="affiche-partir">Rejoindre la grille</button></footer>
+</dialog>
+
+<!-- Menu -->
+<dialog class="panneau menu" id="menu" aria-labelledby="menu-titre">
+  <header><p id="menu-titre">Menu</p><p class="bourse"><svg class="piece" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 8.5l4 7.5 4-7.5"/></svg><b>1 000</b><span>VC</span></p><button type="button" id="menu-fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="menu-corps">
+    <button type="button" class="tuile grande" id="menu-tuile-course" data-aller="course"><img src="./assets/mondes/vc/menu-course.webp" width="960" height="600" alt=""><b>Course</b><span id="menu-course"></span></button>
+    <button type="button" class="tuile" data-aller="drift"><img src="./assets/mondes/vc/menu-drift.webp" width="960" height="600" alt=""><b>Drift</b><span id="menu-drift"></span></button>
+    <button type="button" class="tuile" data-aller="rallye"><img src="./assets/mondes/vc/menu-rallye.webp" width="960" height="600" alt=""><b>Rallye</b><span id="menu-rallye"></span></button>
+    <button type="button" class="tuile" data-aller="salon"><img src="./assets/mondes/vc/menu-salon.webp" width="960" height="600" alt=""><b>Salon</b><span id="menu-salon"></span></button>
+    <button type="button" class="tuile" data-aller="garage"><img src="./assets/mondes/vc/menu-garage.webp" width="960" height="600" alt=""><b>Garage</b><span id="menu-garage"></span></button>
+    <button type="button" class="tuile tuile-defis" data-aller="defis"><b>Défis</b><strong id="menu-defis">0</strong><i id="menu-defis-barre"></i><span id="menu-defis-suite"></span></button>
+    <section class="tuile tuile-meteo" aria-label="Météo"><b>Météo</b><div class="choix" id="menu-moments" role="group" aria-label="Moment"></div><div class="choix" id="menu-ciels" role="group" aria-label="Ciel"></div><button type="button" class="bascule" id="menu-vivante" role="switch" aria-checked="true"><span>La météo change toute seule</span><i></i></button><button type="button" class="bascule" id="menu-son" role="switch" aria-checked="true"><span>Son</span><i></i></button></section>
+    <section class="tuile tuile-lieux" aria-label="Les lieux du projet"><b>Les lieux du projet</b><div id="menu-lieux"></div></section>
+  </div>
+  <footer class="menu-touches"><dl><div><dt><kbd>M</kbd></dt><dd>Menu</dd></div><div><dt><kbd>L</kbd></dt><dd>Phares</dd></div><div><dt><kbd>H</kbd></dt><dd>Klaxon</dd></div><div><dt><kbd>C</kbd></dt><dd>Caméra</dd></div><div><dt><kbd>R</kbd></dt><dd>Revenir sur la route</dd></div></dl></footer>
+</dialog>
+
+<!-- Défis -->
+<dialog class="panneau defis" id="defis" aria-labelledby="defis-titre">
+  <header><p id="defis-titre">Défis</p><button type="button" id="defis-fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="defis-corps"><p class="defis-bilan"><span><b id="defis-compte"></b> réussis</span><span><b id="defis-gagne"></b> gagnés</span></p><ol class="defis-liste" id="defis-liste" tabindex="0" aria-label="Liste des défis"></ol></div>
+  <footer><button type="button" class="second" id="defis-retour">Retour au menu</button></footer>
+</dialog>
+<script type="module" src="./assets/mondes/vitacorsa.js"></script>
+</body>
+</html>
